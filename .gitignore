@@ -1,0 +1,15 @@
+# Red de seguridad a nivel de repositorio: cada proyecto tiene además el suyo.
+node_modules/
+dist/
+dev-dist/
+data/
+
+# Nunca subir claves VAPID ni ninguna otra credencial.
+.env
+.env.*
+!.env.example
+
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db

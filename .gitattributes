@@ -1,0 +1,8 @@
+# Guardar y extraer siempre con finales de línea LF. Las imágenes se construyen en
+# Linux, y un CRLF colado en un Dockerfile o en un script rompe el contenedor con
+# errores desconcertantes.
+* text=auto eol=lf
+
+# Binarios: que Git no los toque.
+*.png binary
+*.ico binary

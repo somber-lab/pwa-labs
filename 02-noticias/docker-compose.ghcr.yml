@@ -1,0 +1,49 @@
+# Despliegue en otra máquina a partir de las imágenes publicadas en GitHub Packages.
+# No construye nada: solo descarga y arranca.
+#
+#   docker compose -f docker-compose.ghcr.yml pull
+#   docker compose -f docker-compose.ghcr.yml up -d
+#
+# Requiere un fichero .env junto a este, con las claves VAPID. Genera las tuyas,
+# no reutilices las de otro entorno:
+#   docker run --rm node:22-alpine sh -c "npm i -s web-push >/dev/null 2>&1 && node -e \
+#     \"const k=require('web-push').generateVAPIDKeys();console.log('VAPID_PUBLIC_KEY='+k.publicKey);console.log('VAPID_PRIVATE_KEY='+k.privateKey)\""
+
+services:
+  backend:
+    image: ghcr.io/somber-lab/pwa-labs/noticias-backend:latest
+    container_name: noticias-backend
+    environment:
+      NODE_ENV: production
+      PORT: 3100
+      DB_PATH: /data/news.db
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:?define VAPID_PUBLIC_KEY en el .env}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:?define VAPID_PRIVATE_KEY en el .env}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:demo@example.com}
+    volumes:
+      - news-data:/data
+    # Sin `ports`: el backend no se expone al host. Cada webapp lo alcanza por la
+    # red interna de Docker a través de su propio Nginx, en /api.
+    restart: unless-stopped
+
+  admin:
+    image: ghcr.io/somber-lab/pwa-labs/noticias-admin:latest
+    container_name: noticias-admin
+    depends_on:
+      - backend
+    ports:
+      # Solo a la interfaz local: quien publica hacia fuera es el proxy inverso.
+      - '127.0.0.1:${ADMIN_PORT:-19082}:80'
+    restart: unless-stopped
+
+  reader:
+    image: ghcr.io/somber-lab/pwa-labs/noticias-reader:latest
+    container_name: noticias-reader
+    depends_on:
+      - backend
+    ports:
+      - '127.0.0.1:${READER_PORT:-19083}:80'
+    restart: unless-stopped
+
+volumes:
+  news-data:

@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    container_name: test-pwa-backend
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # Opcionales: si no se definen, el backend genera claves VAPID al arrancar
+      # y las imprime en el log (las suscripciones caducan en cada reinicio).
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:demo@example.com}
+    ports:
+      # Expuesto solo para poder inspeccionar la API con curl durante las pruebas.
+      # La app siempre habla con /api a través de Nginx.
+      - '3000:3000'
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: test-pwa-frontend
+    depends_on:
+      - backend
+    ports:
+      # http://localhost cuenta como contexto seguro, así que el service worker
+      # y las notificaciones push funcionan sin necesidad de HTTPS.
+      # Cambia el puerto de la izquierda si ya lo tienes ocupado.
+      - '8081:80'
+    restart: unless-stopped

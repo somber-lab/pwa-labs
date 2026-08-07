@@ -1,0 +1,243 @@
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  /* Respeta las zonas seguras cuando la PWA corre instalada a pantalla completa. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+.app {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.subtitle {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* --- estado de conexión --- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  background: var(--surface);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.status__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.status--offline .status__dot {
+  background: var(--warn);
+}
+
+.status__queue {
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--surface-2);
+  color: var(--warn);
+}
+
+/* --- avisos --- */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.banner--update {
+  border-left-color: var(--warn);
+}
+
+.banner--install {
+  border-left-color: var(--ok);
+}
+
+/* --- paneles --- */
+.panel {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-radius: 0.5rem;
+}
+
+.panel h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.panel__note {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.panel__message {
+  margin: 0.75rem 0 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.panel--help ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.panel--help li + li {
+  margin-top: 0.35rem;
+}
+
+/* --- toast --- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: min(90vw, 30rem);
+  padding: 0.7rem 1.1rem;
+  background: var(--surface-2);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* --- noticias --- */
+.news {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.news__item {
+  background: var(--surface);
+  border-left: 3px solid transparent;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.news__item--new {
+  border-left-color: var(--accent);
+}
+
+.news__head {
+  display: block;
+  width: 100%;
+  padding: 0.9rem 1.1rem;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.news__meta {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.news__badge {
+  padding: 0.05rem 0.45rem;
+  background: rgba(56, 189, 248, 0.15);
+  border-radius: 999px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.news__title {
+  margin: 0.3rem 0 0.25rem;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.news__summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.news__body {
+  padding: 0 1.1rem 1.1rem;
+  border-top: 1px solid var(--surface-2);
+  margin-top: 0.2rem;
+  padding-top: 0.9rem;
+  white-space: pre-wrap;
+  font-size: 0.93rem;
+}
+
+.banner--new {
+  border-left-color: var(--accent);
+}
+
+button.ghost {
+  margin-top: 0.9rem;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.85rem;
+}
