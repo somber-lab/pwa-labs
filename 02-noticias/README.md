@@ -69,6 +69,70 @@ entra el móvil si algo no funciona.
 ejecutarlo. Y **el modo avión no lo corta**, porque va por USB: para probar sin conexión de verdad,
 para los contenedores desde el PC.
 
+## Desplegar en otra máquina, detrás de un proxy inverso
+
+Las imágenes se publican solas en GitHub Packages cada vez que cambia algo de `02-noticias/`.
+Son **públicas**: no hace falta `docker login`.
+
+```
+ghcr.io/somber-lab/pwa-labs/noticias-backend:latest
+ghcr.io/somber-lab/pwa-labs/noticias-admin:latest
+ghcr.io/somber-lab/pwa-labs/noticias-reader:latest
+```
+
+En la máquina de destino solo hacen falta dos ficheros: `docker-compose.ghcr.yml` y un `.env`.
+
+```bash
+curl -O https://raw.githubusercontent.com/somber-lab/pwa-labs/main/02-noticias/docker-compose.ghcr.yml
+
+# Generar claves VAPID propias para ese entorno. No reutilices las de otro:
+docker run --rm node:22-alpine sh -c \
+  "npm i -s web-push >/dev/null 2>&1 && node -e \"const k=require('web-push').generateVAPIDKeys();\
+   console.log('VAPID_PUBLIC_KEY='+k.publicKey);console.log('VAPID_PRIVATE_KEY='+k.privateKey)\"" > .env
+echo "VAPID_SUBJECT=mailto:tu@dominio.com" >> .env
+
+docker compose -f docker-compose.ghcr.yml pull
+docker compose -f docker-compose.ghcr.yml up -d
+```
+
+El backend **no se expone al host**: cada webapp lo alcanza por la red interna de Docker a través de
+su propio Nginx. Las dos webapps escuchan solo en `127.0.0.1` (19082 y 19083, configurables con
+`ADMIN_PORT` y `READER_PORT`), porque quien publica hacia fuera es el proxy.
+
+### Si tu proxy inverso corre en un contenedor
+
+Entonces `127.0.0.1` no le sirve: desde dentro de su contenedor, esa dirección es él mismo. Hay que
+unirlos por una red de Docker compartida y olvidarse de los puertos del host:
+
+```yaml
+# en docker-compose.ghcr.yml: quitar los `ports` de admin y reader, y añadir
+networks:
+  default:
+  proxy:
+    external: true      # la red donde ya vive tu proxy
+```
+
+Con `proxy` añadida a `admin` y `reader`, el proxy los alcanza por nombre de servicio
+(`http://noticias-admin:80` y `http://noticias-reader:80`) sin abrir un solo puerto en el host.
+
+### Lo que tiene que cumplir el proxy
+
+**Certificado válido en los dos dominios.** Sin HTTPS de verdad no hay contexto seguro, y sin él el
+navegador desactiva el service worker, la instalación y las notificaciones. Un certificado
+autofirmado no vale: el registro del service worker falla.
+
+**No cachear `sw.js` ni `index.html`.** El Nginx interno ya manda `no-store`, pero si tu proxy tiene
+caché propia y la ignora, la app se queda congelada en una versión antigua sin forma de actualizarla.
+Es el error clásico, y ahora hay dos capas donde puede pasar.
+
+**Un dominio por app.** Por ejemplo `noticias.tudominio.com` para el lector y
+`admin-noticias.tudominio.com` para administración. Cada uno pasa entero al contenedor
+correspondiente, `/api` incluido: no separes la API en otro dominio, porque las apps la llaman con
+rutas relativas y perderías el mismo origen.
+
+Son dos orígenes distintos, así que tendrán service workers y suscripciones push independientes.
+Aquí eso es lo correcto: solo el lector se suscribe.
+
 ## Desarrollo sin Docker
 
 ```bash
