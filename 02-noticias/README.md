@@ -96,13 +96,16 @@ docker compose -f docker-compose.ghcr.yml up -d
 ```
 
 El backend **no se expone al host**: cada webapp lo alcanza por la red interna de Docker a través de
-su propio Nginx. Las dos webapps escuchan solo en `127.0.0.1` (19082 y 19083, configurables con
-`ADMIN_PORT` y `READER_PORT`), porque quien publica hacia fuera es el proxy.
+su propio Nginx. Las dos webapps publican 19082 y 19083 en el host (configurables con `ADMIN_PORT` y
+`READER_PORT`), sin TLS: quien publica hacia fuera con certificado es el proxy inverso. Si el proxy
+corre en el propio host, ata los puertos a la loopback (`- '127.0.0.1:19082:80'`) y no quedarán
+visibles ni dentro de la LAN.
 
 ### Si tu proxy inverso corre en un contenedor
 
-Entonces `127.0.0.1` no le sirve: desde dentro de su contenedor, esa dirección es él mismo. Hay que
-unirlos por una red de Docker compartida y olvidarse de los puertos del host:
+Entonces `127.0.0.1` no le sirve: desde dentro de su contenedor, esa dirección es él mismo. Puede
+llegar por la IP del host, pero eso obliga a publicar los puertos en todas las interfaces. Más limpio
+es unirlos por una red de Docker compartida y olvidarse de los puertos del host:
 
 ```yaml
 # en docker-compose.ghcr.yml: quitar los `ports` de admin y reader, y añadir

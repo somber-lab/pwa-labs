@@ -6,3 +6,7 @@ dev-dist/
 *.log
 .DS_Store
 data/
+
+# Configuracion del proxy inverso de cada uno: dominios, IPs y rutas de
+# certificados propios. No tiene por que salir de la maquina donde se usa.
+patillas.conf

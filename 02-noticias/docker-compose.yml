@@ -10,7 +10,7 @@ services:
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:demo@example.com}
     volumes:
-      # La base de datos vive aquí: sobrevive a `docker compose down`.
+      # La base de datos vive en el volumen: sobrevive a `docker compose down`.
       # Para empezar de cero: docker compose down -v
       - news-data:/data
     ports:

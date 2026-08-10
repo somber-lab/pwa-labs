@@ -1,4 +1,4 @@
-# Despliegue en otra máquina a partir de las imágenes publicadas en GitHub Packages.
+# Despliegue en otro equipo a partir de lo publicado en GitHub Packages.
 # No construye nada: solo descarga y arranca.
 #
 #   docker compose -f docker-compose.ghcr.yml pull
@@ -23,7 +23,7 @@ services:
     volumes:
       - news-data:/data
     # Sin `ports`: el backend no se expone al host. Cada webapp lo alcanza por la
-    # red interna de Docker a través de su propio Nginx, en /api.
+    # red interna de Docker, por su propio Nginx, en /api.
     restart: unless-stopped
 
   admin:
@@ -32,8 +32,10 @@ services:
     depends_on:
       - backend
     ports:
-      # Solo a la interfaz local: quien publica hacia fuera es el proxy inverso.
-      - '127.0.0.1:${ADMIN_PORT:-19082}:80'
+      # En todas las interfaces: el proxy inverso corre en un contenedor y llega
+      # por la IP del host, no por la loopback. Quien publica hacia fuera con TLS
+      # sigue siendo el proxy; esto queda visible solo dentro de la LAN.
+      - '${ADMIN_PORT:-19082}:80'
     restart: unless-stopped
 
   reader:
@@ -42,7 +44,7 @@ services:
     depends_on:
       - backend
     ports:
-      - '127.0.0.1:${READER_PORT:-19083}:80'
+      - '${READER_PORT:-19083}:80'
     restart: unless-stopped
 
 volumes:
